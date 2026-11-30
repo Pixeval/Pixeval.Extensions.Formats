@@ -19,16 +19,14 @@ internal static class AnimatedImageFactory
         var imageStreams = new List<Stream>(images.Keys);
         var delays = new List<int>(images.Values);
 
-        imageStreams[0].Position = 0;
-        var image = await Image.LoadAsync(imageStreams[0]);
+        var image = await LoadFrameAsync(imageStreams[0]);
         applyFrameMetadata(image.Frames.RootFrame, 0, delays);
         initializeImageMetadata(image);
         try
         {
             for (var i = 1; i < imageStreams.Count; i++)
             {
-                imageStreams[i].Position = 0;
-                using var frameImage = await Image.LoadAsync(imageStreams[i]);
+                using var frameImage = await LoadFrameAsync(imageStreams[i]);
                 var rootFrame = frameImage.Frames.RootFrame;
                 applyFrameMetadata(rootFrame, i, delays);
                 _ = image.Frames.AddFrame(rootFrame);
@@ -41,5 +39,13 @@ internal static class AnimatedImageFactory
             image.Dispose();
             throw;
         }
+    }
+
+    private static Task<Image> LoadFrameAsync(Stream stream)
+    {
+        if (stream.CanSeek)
+            stream.Position = 0;
+
+        return Image.LoadAsync(stream);
     }
 }
