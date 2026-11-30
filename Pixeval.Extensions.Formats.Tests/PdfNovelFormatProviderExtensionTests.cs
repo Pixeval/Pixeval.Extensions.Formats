@@ -8,7 +8,7 @@ namespace Pixeval.Extensions.Formats.Tests;
 public sealed class PdfNovelFormatProviderExtensionTests
 {
     [TestMethod]
-    public void CreateDocument_GeneratePdfAndShow()
+    public void CreateDocument_WithCoverAndPageBreak_GeneratesThreePages()
     {
         using var imageStream = new MemoryStream(Convert.FromBase64String(SamplePngBase64));
         var images = new Dictionary<string, Stream>
@@ -29,7 +29,8 @@ public sealed class PdfNovelFormatProviderExtensionTests
              """,
             images);
 
-        document.GeneratePdfAndShow();
+        var pdf = document.GeneratePdf();
+        Assert.AreEqual(3, CountPdfPages(Encoding.ASCII.GetString(pdf)));
     }
 
     [TestMethod]
